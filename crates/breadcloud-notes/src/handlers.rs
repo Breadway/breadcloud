@@ -81,7 +81,8 @@ fn note_storage_error(err: StorageError) -> Response {
 fn parse_exclude(query: &str) -> Vec<String> {
     query_param(query, "exclude")
         .map(|v| {
-            v.split(',')
+            decode_form_urlencoded(v)
+                .split(',')
                 .map(str::to_string)
                 .filter(|s| !s.is_empty())
                 .collect()
@@ -94,6 +95,12 @@ fn query_param<'a>(query: &'a str, name: &str) -> Option<&'a str> {
         let (k, v) = pair.split_once('=')?;
         (k == name).then_some(v)
     })
+}
+
+fn decode_form_urlencoded(value: &str) -> String {
+    percent_encoding::percent_decode_str(&value.replace('+', " "))
+        .decode_utf8_lossy()
+        .into_owned()
 }
 
 /// `GET /notes`: list every note, optionally filtered by `category`,
@@ -479,7 +486,8 @@ pub async fn attachment_get(state: &AppState, note_id: &str, query: &str) -> Res
     }) else {
         return with_api_versions_header(not_found());
     };
-    let Some(attachment_path) = attachment_path(&note_path, note_id, raw_name) else {
+    let decoded_name = decode_form_urlencoded(raw_name);
+    let Some(attachment_path) = attachment_path(&note_path, note_id, &decoded_name) else {
         return with_api_versions_header(error_response(StatusCode::BAD_REQUEST));
     };
     with_api_versions_header(

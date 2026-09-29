@@ -150,6 +150,31 @@ async fn list_reflects_a_created_note_and_supports_exclude() {
     assert!(excluded_json[0].get("title").is_some());
 }
 
+#[tokio::test]
+async fn list_decodes_form_urlencoded_exclude_values() {
+    let (_dirs, state) = test_state();
+    breadcloud_notes::dispatch(
+        state.clone(),
+        req(
+            "POST",
+            "/notes",
+            serde_json::to_vec(&serde_json::json!({"title": "todo", "content": "buy bread"}))
+                .unwrap(),
+        ),
+    )
+    .await;
+
+    let response = breadcloud_notes::dispatch(
+        state,
+        req("GET", "/notes?exclude=%63ontent%2Ctitle", Vec::new()),
+    )
+    .await;
+    assert_eq!(response.status(), StatusCode::OK);
+    let notes = body_json(response).await;
+    assert!(notes[0].get("content").is_none());
+    assert!(notes[0].get("title").is_none());
+}
+
 /// CLOUD-8's "has anything changed" shortcut: sending back the `ETag`
 /// a prior `GET /notes` returned gets a bare 304, and nothing changing
 /// keeps that etag stable across repeated polls.
@@ -631,6 +656,48 @@ async fn attachment_survives_a_category_rename() {
         old_dir_gone,
         "old attachments directory must not be left behind"
     );
+}
+
+#[tokio::test]
+async fn attachment_get_decodes_form_urlencoded_path() {
+    let (_dirs, state) = test_state();
+    let created = breadcloud_notes::dispatch(
+        state.clone(),
+        req(
+            "POST",
+            "/notes",
+            serde_json::to_vec(&serde_json::json!({"title": "recipe", "content": "bread"}))
+                .unwrap(),
+        ),
+    )
+    .await;
+    let created_json = body_json(created).await;
+    let id = created_json["id"].as_str().unwrap();
+
+    let boundary = "----breadcloud-test-boundary-encoded-path";
+    let body = multipart_file_body(
+        boundary,
+        "my photo.jpg",
+        "application/octet-stream",
+        b"photo-bytes",
+    );
+    let upload = breadcloud_notes::dispatch(state.clone(), upload_req(id, boundary, body)).await;
+    assert_eq!(upload.status(), StatusCode::OK);
+
+    for query_path in ["my%20photo.jpg", "my+photo.jpg"] {
+        let response = breadcloud_notes::dispatch(
+            state.clone(),
+            req(
+                "GET",
+                &format!("/attachment/{id}?path={query_path}"),
+                Vec::new(),
+            ),
+        )
+        .await;
+        assert_eq!(response.status(), StatusCode::OK, "query path {query_path}");
+        let bytes = response.into_body().collect().await.unwrap().to_bytes();
+        assert_eq!(&bytes[..], b"photo-bytes");
+    }
 }
 
 /// CLOUD-8 review round 1 found this live: deleting a note with an
