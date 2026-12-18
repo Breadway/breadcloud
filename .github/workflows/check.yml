@@ -11,11 +11,10 @@ on:
 
 # Superseded commits on the same ref do not need another runner slot. Keep
 # checks for different refs independent so every branch can still be verified.
+  workflow_dispatch:
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
-
-  workflow_dispatch:
 
 permissions:
   contents: read
