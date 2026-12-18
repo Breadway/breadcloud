@@ -52,6 +52,10 @@ pub fn escape(input: &str) -> String {
     out
 }
 
+fn href_elem(href: &str) -> String {
+    format!("<d:href>{}</d:href>", escape(&encode_href(href)))
+}
+
 const NAMESPACES: &str = "xmlns:d=\"DAV:\" xmlns:card=\"urn:ietf:params:xml:ns:carddav\" \
      xmlns:cs=\"http://calendarserver.org/ns/\"";
 
@@ -103,6 +107,7 @@ pub struct AddressbookEntry<'a> {
     pub href: String,
     pub display_name: &'a str,
     pub ctag: &'a str,
+    pub principal_href: String,
 }
 
 /// PROPFIND response for `/remote.php/dav/addressbooks/<user>/` (Depth 0:
@@ -204,6 +209,17 @@ fn render_addressbook_collection(
             tag: "card:supported-address-data",
             value: "<card:address-data-type content-type=\"text/vcard\" version=\"3.0\"/>\
                      <card:address-data-type content-type=\"text/vcard\" version=\"4.0\"/>"
+                .to_string(),
+        },
+        Prop {
+            tag: "d:principal-URL",
+            value: href_elem(&book.principal_href),
+        },
+        Prop {
+            tag: "d:supported-report-set",
+            value: "<d:supported-report><d:report><d:sync-collection/></d:report></d:supported-report>\
+                    <d:supported-report><d:report><card:addressbook-query/></d:report></d:supported-report>\
+                    <d:supported-report><d:report><card:addressbook-multiget/></d:report></d:supported-report>"
                 .to_string(),
         },
     ];
@@ -326,6 +342,7 @@ mod tests {
             href: "/remote.php/dav/addressbooks/dev/contacts/".to_string(),
             display_name: "Contacts",
             ctag: "3",
+            principal_href: "/remote.php/dav/principals/dev/".to_string(),
         }];
         let xml = addressbook_home_multistatus(
             "/remote.php/dav/addressbooks/dev/",
@@ -336,6 +353,12 @@ mod tests {
         assert!(xml.contains("<card:addressbook/>"));
         assert!(xml.contains("<cs:getctag>3</cs:getctag>"));
         assert!(xml.contains("contacts/</d:href>"));
+        assert!(xml.contains(
+            "<d:principal-URL><d:href>/remote.php/dav/principals/dev/</d:href></d:principal-URL>"
+        ));
+        assert!(xml.contains("<d:sync-collection/>"));
+        assert!(xml.contains("<card:addressbook-query/>"));
+        assert!(xml.contains("<card:addressbook-multiget/>"));
     }
 
     #[test]
@@ -344,6 +367,7 @@ mod tests {
             href: "/remote.php/dav/addressbooks/dev/contacts/".to_string(),
             display_name: "Contacts",
             ctag: "0",
+            principal_href: "/remote.php/dav/principals/dev/".to_string(),
         }];
         let xml = addressbook_home_multistatus(
             "/remote.php/dav/addressbooks/dev/",
@@ -402,6 +426,7 @@ mod tests {
             href: "/remote.php/dav/addressbooks/dev/contacts/".to_string(),
             display_name: "Contacts",
             ctag: "0",
+            principal_href: "/remote.php/dav/principals/dev/".to_string(),
         }];
         let xml = addressbook_home_multistatus(
             "/remote.php/dav/addressbooks/dev/",
@@ -424,6 +449,7 @@ mod tests {
             href: "/remote.php/dav/addressbooks/dev/contacts/".to_string(),
             display_name: "Contacts",
             ctag: "1",
+            principal_href: "/remote.php/dav/principals/dev/".to_string(),
         };
         let xml = addressbook_collection_multistatus(&book, None, &PropfindRequest::AllProp);
         assert!(!xml.contains("ctc-1.vcf"));
@@ -435,6 +461,7 @@ mod tests {
             href: "/remote.php/dav/addressbooks/dev/contacts/".to_string(),
             display_name: "Contacts",
             ctag: "1",
+            principal_href: "/remote.php/dav/principals/dev/".to_string(),
         };
         let children = vec![(
             "/remote.php/dav/addressbooks/dev/contacts/ctc-1.vcf".to_string(),
