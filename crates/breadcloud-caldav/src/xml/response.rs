@@ -171,6 +171,7 @@ pub struct CalendarEntry<'a> {
     pub display_name: &'a str,
     pub color: Option<&'a str>,
     pub ctag: &'a str,
+    pub principal_href: String,
 }
 
 /// PROPFIND response for `/remote.php/dav/calendars/<user>/` (Depth 0:
@@ -269,6 +270,17 @@ fn render_calendar_collection(buf: &mut String, cal: &CalendarEntry, mode: &Prop
         Prop {
             tag: "cal:supported-calendar-component-set",
             value: "<cal:comp name=\"VEVENT\"/><cal:comp name=\"VTODO\"/>".to_string(),
+        },
+        Prop {
+            tag: "d:principal-URL",
+            value: href_elem(&cal.principal_href),
+        },
+        Prop {
+            tag: "d:supported-report-set",
+            value: "<d:supported-report><d:report><d:sync-collection/></d:report></d:supported-report>\
+                    <d:supported-report><d:report><cal:calendar-query/></d:report></d:supported-report>\
+                    <d:supported-report><d:report><cal:calendar-multiget/></d:report></d:supported-report>"
+                .to_string(),
         },
     ];
     if let Some(color) = cal.color {
@@ -414,6 +426,7 @@ mod tests {
             display_name: "Personal",
             color: Some("#ff0000"),
             ctag: "3",
+            principal_href: "/remote.php/dav/principals/dev/".to_string(),
         }];
         let xml = calendar_home_multistatus(
             "/remote.php/dav/calendars/dev/",
@@ -425,6 +438,12 @@ mod tests {
         assert!(xml.contains("<cs:getctag>3</cs:getctag>"));
         assert!(xml.contains("<ical:calendar-color>#ff0000</ical:calendar-color>"));
         assert!(xml.contains("personal/</d:href>"));
+        assert!(xml.contains(
+            "<d:principal-URL><d:href>/remote.php/dav/principals/dev/</d:href></d:principal-URL>"
+        ));
+        assert!(xml.contains("<d:sync-collection/>"));
+        assert!(xml.contains("<cal:calendar-query/>"));
+        assert!(xml.contains("<cal:calendar-multiget/>"));
     }
 
     #[test]
@@ -434,6 +453,7 @@ mod tests {
             display_name: "Personal",
             color: None,
             ctag: "0",
+            principal_href: "/remote.php/dav/principals/dev/".to_string(),
         }];
         let xml = calendar_home_multistatus(
             "/remote.php/dav/calendars/dev/",
@@ -493,6 +513,7 @@ mod tests {
             display_name: "Personal",
             color: None,
             ctag: "0",
+            principal_href: "/remote.php/dav/principals/dev/".to_string(),
         }];
         let xml = calendar_home_multistatus(
             "/remote.php/dav/calendars/dev/",
@@ -516,6 +537,7 @@ mod tests {
             display_name: "Personal",
             color: None,
             ctag: "1",
+            principal_href: "/remote.php/dav/principals/dev/".to_string(),
         };
         let xml = calendar_collection_multistatus(&cal, None, &PropfindRequest::AllProp);
         assert!(!xml.contains("evt-1.ics"));
@@ -528,6 +550,7 @@ mod tests {
             display_name: "Personal",
             color: None,
             ctag: "1",
+            principal_href: "/remote.php/dav/principals/dev/".to_string(),
         };
         let children = vec![(
             "/remote.php/dav/calendars/dev/personal/evt-1.ics".to_string(),
