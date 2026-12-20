@@ -6,6 +6,8 @@ name: check
 # Fast-fail lint/test on short-lived work branches, and on `main` itself:
 # a push to main should be linted/tested too, not merged unchecked.
 on:
+  pull_request:
+    branches: ['main']
   push:
     branches: ['feature/**', 'fix/**', 'main']
 
