@@ -16,6 +16,14 @@ breadcloud account password. Use SSL on port 443. For an explicit account URL,
 use `https://breadcloud.breadway.dev/remote.php/dav/principals/breadway/`.
 Keep existing Nextcloud accounts until validation finishes.
 
+Native iPad Calendar and Contacts accounts authenticate with HTTP Basic over
+HTTPS using the breadcloud account password. They do not use Nextcloud Login
+Flow v2, and a password issued by a real Nextcloud instance does not work
+here. Entering only the host relies on the `/.well-known/caldav` and
+`/.well-known/carddav` redirects to `/remote.php/dav/`, then
+current-user-principal discovery and the calendar and addressbook home sets.
+The explicit principal URL above also answers without a trailing slash.
+
 An optional profile generator makes these two account payloads without
 embedding any password:
 
@@ -68,3 +76,13 @@ complete until these checks pass. Public HTTPS server discovery was verified
 on 2026-09-30 for both DAV home sets, three calendars, Contacts and files, but
 this does not establish native iPad client behavior. Profile tests check XML
 structure, payload types, SSL, unique UUIDs, password absence and input validation.
+
+On 2026-12-18, disposable loopback checks passed for the discovery chain
+above: both well-known redirects, the principal with and without a trailing
+slash, both home sets, calendar and addressbook collections, and
+`sync-collection` REPORT requests for a calendar and for Contacts. The
+isolated write fixture (one event, one contact and one file, through the
+shared mobile checker) also passed on a loopback server built from
+`origin/main`. Scratch roots were removed afterwards and no live deployment
+was touched. Native iPadOS account sync and Files provider behaviour on a
+physical iPad remain unverified.
