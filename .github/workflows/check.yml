@@ -29,10 +29,11 @@ jobs:
       - name: checkout
         run: |
           set -euo pipefail
-          rm -rf src && mkdir src
+          rm -rf src && git init -q src
           timeout --foreground --signal=TERM --kill-after=10s 5m \
-            git clone --branch "${GITHUB_REF_NAME}" --depth 1 \
-            "https://github.com/${GITHUB_REPOSITORY}.git" src
+            git -C src fetch -q --depth 1 \
+            "https://github.com/${GITHUB_REPOSITORY}.git" "${GITHUB_REF}"
+          git -C src checkout -q FETCH_HEAD
 
       - name: clippy
         run: cd src && bash ci/build.sh cargo clippy --workspace --all-targets --locked -- -D warnings
