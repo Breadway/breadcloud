@@ -1,5 +1,6 @@
 [package]
 name = "breadcloud-carddav"
+license = "MIT"
 version = "0.1.0"
 edition = "2021"
 description = "CardDAV (RFC 6352) HTTP layer for breadcloud, built on axum"

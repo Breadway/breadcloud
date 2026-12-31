@@ -1,5 +1,6 @@
 [package]
 name = "breadcloud-events"
+license = "MIT"
 version = "0.1.0"
 edition = "2021"
 description = "bread ecosystem event integration for breadcloud (CLOUD-13): publishes bread.cloud.* events, best-effort and optional"

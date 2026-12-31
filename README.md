@@ -1859,3 +1859,9 @@ trashbin, and notes surfaces move to a real `<fileid>`-keyed layout instead
 of the path-/opaque-id-keyed ones they use today, and would let a note's id
 survive a rename the way real Nextcloud's does). The rest of the epic is
 intentionally held back for the user to pick up.
+
+## License
+
+The project is licensed under the MIT License; see [LICENSE](LICENSE).
+
+Third-party components and their licences are listed in [THIRD_PARTY.md](THIRD_PARTY.md).

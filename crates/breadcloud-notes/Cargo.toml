@@ -1,5 +1,6 @@
 [package]
 name = "breadcloud-notes"
+license = "MIT"
 version = "0.1.0"
 edition = "2021"
 description = "Nextcloud Notes OCS API (CLOUD-8): a JSON REST view over markdown files already served by breadcloud-webdav's Notes/ tree"
