@@ -1,5 +1,6 @@
 [package]
 name = "breadcloud-webdav"
+license = "MIT"
 version = "0.1.0"
 edition = "2021"
 description = "WebDAV (RFC 4918) HTTP layer for breadcloud, built on axum"

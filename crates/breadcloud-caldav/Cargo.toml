@@ -1,5 +1,6 @@
 [package]
 name = "breadcloud-caldav"
+license = "MIT"
 version = "0.1.0"
 edition = "2021"
 description = "CalDAV (RFC 4791) HTTP layer for breadcloud, built on axum"
