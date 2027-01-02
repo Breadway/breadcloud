@@ -128,7 +128,7 @@ before import. Never raise the production quota as part of this plan.
 7. Retain the private source backup and export unchanged after the rehearsal.
    Destroy only the disposable breadcloud roots after recording test evidence.
 
-## Phase 3: cutover gate, not part of this PR
+## Phase 3: cutover gate, separate approved change
 
 Cutover may be planned only after the import rehearsal, exact inventory
 comparison, version-history decision, and restore test all pass. A later
@@ -155,5 +155,9 @@ Attach a private evidence reference, not the data itself, for each item:
 | Production cutover | Separately approved and observed | Not authorized by this staging plan |
 | Decommission and trash cleanup | Separately approved after observation window | Not authorized by this staging plan |
 
-No live source export, live breadcloud import, cutover, or decommission has
-been performed for this PR.
+Re-verified on 2026-12-18 against `origin/main` (`ee15291`): the staging plan
+above is the current repo scope (first merged in PR #89), the version limits
+and the missing timestamp-preserving import described above still match the
+code, and every gate in the table remains Not run, Blocked, or Not authorized
+as shown. No live source export, live breadcloud import, cutover, or
+decommission has been performed, and none is authorized by this document.
