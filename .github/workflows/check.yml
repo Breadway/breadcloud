@@ -1,42 +1,20 @@
 name: check
 
-# GitHub-hosted edition of the former Forgejo check (INFRA-327): same
-# clone, lint and build steps, moved to ubuntu-latest.
-
-# Fast-fail lint/test on short-lived work branches, and on `main` itself:
-# a push to main should be linted/tested too, not merged unchecked.
 on:
   pull_request:
-    branches: ['main']
+    branches: [main]
   push:
-    branches: ['feature/**', 'fix/**', 'main']
-
-# Superseded commits on the same ref do not need another runner slot. Keep
-# checks for different refs independent so every branch can still be verified.
+    branches: [main]
   workflow_dispatch:
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
 
 permissions:
   contents: read
+  packages: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - name: checkout
-        run: |
-          set -euo pipefail
-          rm -rf src && git init -q src
-          timeout --foreground --signal=TERM --kill-after=10s 5m \
-            git -C src fetch -q --depth 1 \
-            "https://github.com/${GITHUB_REPOSITORY}.git" "${GITHUB_REF}"
-          git -C src checkout -q FETCH_HEAD
-
-      - name: clippy
-        run: cd src && bash ci/build.sh cargo clippy --workspace --all-targets --locked -- -D warnings
-
-      - name: test
-        run: cd src && bash ci/build.sh cargo test --workspace --locked
+    uses: Breadway/ci/.github/workflows/check.yml@v5
