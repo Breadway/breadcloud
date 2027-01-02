@@ -28,6 +28,7 @@ pub async fn calendar_home(state: &AppState, user: &str, req: Request) -> Respon
             display_name: &c.display_name,
             color: c.color.as_deref(),
             ctag: &c.ctag,
+            principal_href: format!("/remote.php/dav/principals/{user}/"),
         })
         .collect();
 
@@ -71,6 +72,7 @@ pub async fn calendar_collection(
         display_name: &info.display_name,
         color: info.color.as_deref(),
         ctag: &info.ctag,
+        principal_href: format!("/remote.php/dav/principals/{user}/"),
     };
 
     let children = if depth == Depth::One {

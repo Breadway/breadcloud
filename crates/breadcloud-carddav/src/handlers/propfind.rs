@@ -25,6 +25,7 @@ pub async fn addressbook_home(state: &AppState, user: &str, req: Request) -> Res
             href: format!("/remote.php/dav/addressbooks/{user}/{}/", b.id),
             display_name: &b.display_name,
             ctag: &b.ctag,
+            principal_href: format!("/remote.php/dav/principals/{user}/"),
         })
         .collect();
 
@@ -65,6 +66,7 @@ pub async fn addressbook_collection(
         href: format!("/remote.php/dav/addressbooks/{user}/{addressbook_id}/"),
         display_name: &info.display_name,
         ctag: &info.ctag,
+        principal_href: format!("/remote.php/dav/principals/{user}/"),
     };
 
     let children = if depth == Depth::One {

@@ -9,8 +9,14 @@ This is the selected integration; physical-device acceptance remains pending.
 
 1. In DAVx5, add an account using URL and username, with base URL
    `https://breadcloud.breadway.dev/` and username `breadway`.
-2. Enter the breadcloud account password privately. This is HTTP Basic over
-   HTTPS, not Nextcloud Login Flow. A Nextcloud app password does not work here.
+2. Enter the breadcloud account password privately. DAVx5 uses HTTP Basic
+   over HTTPS with that account password. A password issued by a real
+   Nextcloud instance does not work here. Current breadcloud also implements
+   Nextcloud Login Flow v2 plus the status and capabilities probes official
+   Nextcloud clients use (see the workspace README, CLOUD-28 and CLOUD-29),
+   and a completed flow returns the account password as its `appPassword`.
+   DAVx5 does not use that flow, and the official Android app remains
+   unverified on a physical device, so the selected setup stays DAVx5.
 3. Grant Calendar and Contacts permissions. Select the discovered calendars
    and Contacts address book, then synchronize.
 4. Save new test events/contacts to this account rather than a device-local
@@ -82,3 +88,11 @@ On a separate loopback server built from main, create/read/update/delete and
 content ETag checks passed for disposable event, contact and file fixtures.
 The server and all fixture roots were removed after the check. Android device
 setup and background synchronization are still awaiting physical-device review.
+
+On 2026-12-18 the checker was re-run against a disposable loopback server
+built from `origin/main`, with a disposable account and scratch roots. The
+read-only discovery check and the isolated write fixture passed, including
+collection `principal-URL` and `supported-report-set` assertions and a file
+`MKCOL` plus `MOVE` rename round trip. The scratch server and roots were
+removed afterwards. No live deployment was touched, and this still does not
+establish DAVx5 or Material Files behaviour on a phone.
